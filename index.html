@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marketplace Conecta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+ <div class="brand">Marketplace Conecta</div>
+ <nav role="tablist" aria-label="Vistas">
+  <button role="tab" data-v="v1" aria-selected="true"><span aria-hidden="true"></span>Explorar y comparar</button>
+  <button role="tab" data-v="v2" aria-selected="false"><span aria-hidden="true"></span>Compra guiada</button>
+  <button role="tab" data-v="v3" aria-selected="false"><span aria-hidden="true"></span>Panel vendedor</button>
+ </nav>
+ <label class="lite"><input type="checkbox" id="lite"> Modo ligero / conexión inestable</label>
+</header>
+<main>
+
+<!-- VISTA 1 -->
+<section id="v1">
+ <h2>Compradores profesionales</h2>
+ <div class="card row">
+  <input type="search" id="q" class="grow" placeholder="Buscar producto" aria-label="Buscar producto">
+  <select id="cat" aria-label="Categoría"><option value="">Todas las categorías</option><option>Computación</option><option>Audio</option><option>Monitores</option></select>
+  <label><input type="checkbox" id="fHoy"> Entrega hoy</label>
+  <label><input type="checkbox" id="fVer"> Vendedor verificado</label>
+ </div>
+ <div class="card rec" id="recBox">
+  <h3>Recomendados para ti (IA)</h3>
+  <div class="grid" id="recList"></div>
+  <div id="crit" class="hide row" style="margin-top:12px">
+   <label for="prio">Prioridad:</label>
+   <select id="prio"><option value="price">Menor precio total</option><option value="speed">Entrega rápida</option><option value="warranty">Mayor garantía</option></select>
+  </div>
+  <div class="row" style="margin-top:12px">
+   <button class="btn" id="btnCrit">Ajustar criterios</button>
+   <button class="btn" id="btnHide">Ocultar recomendación</button>
+  </div>
+ </div>
+ <button class="btn hide" id="btnShow">Mostrar recomendación</button>
+ <h3 style="margin-top:16px">Catálogo</h3>
+ <div class="grid" id="catalog"></div>
+ <div class="card" style="margin-top:24px">
+  <h3>Comparador</h3>
+  <p id="cmpEmpty">Elige "Comparar" en dos o más productos para verlos lado a lado.</p>
+  <div class="scroll"><table id="cmp" class="hide"></table></div>
+ </div>
+</section>
+
+<!-- VISTA 2 -->
+<section id="v2" class="hide big">
+ <h2>Compra guiada</h2>
+ <div class="card">
+  <button class="btn cta" id="voice" style="width:100%">🎤 Dictar por voz / Ayuda guiada</button>
+  <p id="voiceMsg" class="hide" style="margin-top:12px"></p>
+  <div class="privacy"> Tus datos bancarios y dirección están cifrados y solo se usan para esta entrega.</div>
+ </div>
+ <div id="wizard" class="card">
+  <strong id="stepLbl">Paso 1 de 3</strong>
+  <div class="progress" role="progressbar" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" id="pbar"><div id="pfill"></div></div>
+  <div id="s1">
+   <h3>Confirma tu producto y dirección</h3>
+   <div id="prodBox" class="row" style="margin-bottom:12px"></div>
+   <label for="addr">Dirección de entrega</label><br>
+   <input type="text" id="addr" class="grow" style="width:100%" placeholder="Calle, número, distrito">
+  </div>
+  <div id="s2" class="hide">
+   <h3>Elige cómo pagar</h3>
+   <label class="opt"><input type="radio" name="pay" value="Tarjeta" checked> Tarjeta de crédito o débito</label>
+   <label class="opt"><input type="radio" name="pay" value="Yape"> Yape / Plin</label>
+   <label class="opt"><input type="radio" name="pay" value="Contra entrega"> Pagar al recibir</label>
+   <div class="price" id="sum"></div>
+   <p style="margin-top:8px">Sin costos ocultos: este es el total final.</p>
+  </div>
+  <div id="s3" class="hide">
+   <h3>Revisa y confirma</h3>
+   <p id="final"></p>
+   <button class="btn cta" id="pay" style="width:100%">Confirmar y Pagar</button>
+  </div>
+  <div class="row" style="margin-top:16px">
+   <button class="btn hide" id="back">Volver / Corregir</button>
+   <button class="btn cta" id="next">Continuar</button>
+  </div>
+ </div>
+ <div id="ok" class="card done hide" role="status">
+  <h2> ¡Pedido confirmado!</h2>
+  <p>Código de pedido: <strong id="code"></strong></p>
+  <p>Entrega estimada: <strong id="eta"></strong></p>
+  <ol class="track" aria-label="Estado del pedido">
+   <li class="on">Confirmado</li><li>Preparando</li><li>En camino</li><li>Entregado</li>
+  </ol>
+  <button class="btn" id="btnRet">Solicitar devolución / reembolso</button>
+  <div id="retBox" class="hide" style="margin-top:16px">
+   <p><strong>¿Qué pasó con tu producto?</strong></p>
+   <label class="opt"><input type="radio" name="why" value="Producto incorrecto" checked> Recibí un producto incorrecto</label>
+   <label class="opt"><input type="radio" name="why" value="Llegó dañado"> Llegó dañado</label>
+   <button class="btn cta" id="sendRet">Enviar solicitud</button>
+  </div>
+  <p id="retDone" class="hide" style="font-weight:700;margin-top:12px"></p>
+ </div>
+</section>
+
+<!-- VISTA 3 -->
+<section id="v3" class="hide">
+ <h2>Panel de vendedor</h2>
+ <div class="card">
+  <details open>
+   <summary>Empieza a vender: <span id="obCount">0</span> de 3 listos</summary>
+   <label class="opt"><input type="checkbox" class="ob"> 1. DNI / RUC verificado</label>
+   <label class="opt"><input type="checkbox" class="ob"> 2. Cuenta bancaria registrada</label>
+   <label class="opt"><input type="checkbox" class="ob"> 3. Políticas de envío y devolución</label>
+  </details>
+ </div>
+ <div class="card">
+  <h3>Publicar producto</h3>
+  <div class="row">
+   <input type="text" id="pName" class="grow" placeholder="Ej. Café orgánico de altura 500 g" aria-label="Nombre del producto">
+   <button class="btn" id="aiBtn">Sugerir ficha con IA</button>
+  </div>
+  <div id="draft" class="hide" style="margin-top:12px">
+   <p class="badge">Borrador de IA: revísalo y edítalo</p>
+   <label for="pCat">Categoría</label><br><input type="text" id="pCat" style="width:100%;margin-bottom:8px">
+   <label for="pDesc">Descripción</label><textarea id="pDesc"></textarea>
+   <button class="btn cta" id="pubBtn">Aprobar y Publicar</button>
+  </div>
+  <p id="pubMsg" class="hide" role="status" style="font-weight:700;color:var(--ok)"></p>
+ </div>
+ <div class="card">
+  <h3>Pedidos recibidos</h3>
+  <div id="orders"></div>
+ </div>
+ <div class="card">
+  <h3>Inventario</h3>
+  <div id="stock"></div>
+ </div>
+</section>
+</main>
+<script src="main.js"></script>
+</body>
+</html>
